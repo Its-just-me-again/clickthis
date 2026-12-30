@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>bloom. — Lilies in Every Color (Mobile)</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & ZERO-DEPENDENCY MOBILE TYPOGRAPHY
+       ========================================================================== */
+    :root {
+      --bg-a: #3a0819;
+      --bg-b: #781737;
+      --bg-c: #be2b58;
+      --ink: #fff5f7;
+      --ink-muted: rgba(255, 245, 247, 0.78);
+      --accent: #ff9ec2;
+      --pill-bg: rgba(255, 255, 255, 0.14);
+      --pill-border: rgba(255, 255, 255, 0.28);
+      --pill-active-bg: #fff5f7;
+      --pill-active-ink: #3a0819;
+      --watermark-color: rgba(255, 255, 255, 0.08);
+      --font-serif: "Didot", "Bodoni MT", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: #14090e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       2. STRICTLY MOBILE 9:16 PORTRAIT FRAME (FULL-BLEED 100DVH ON PHONES)
+       ========================================================================== */
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      background:
+        radial-gradient(circle at 50% 42%, var(--bg-c) 0%, transparent 62%),
+        radial-gradient(circle at 20% 15%, var(--bg-b) 0%, transparent 65%),
+        linear-gradient(160deg, var(--bg-a) 0%, var(--bg-b) 55%, var(--bg-a) 100%);
+      transition: background 0.85s ease, color 0.55s ease;
+    }
+
+    /* On tablets/desktops, display inside a sleek centered 9:16 phone shell */
+    @media (min-width: 520px) {
+      .phone-frame {
+        width: min(410px, 92vw);
+        height: min(844px, 94dvh);
+        aspect-ratio: 9 / 16;
+        border-radius: 40px;
+        border: 7px solid #1d1519;
+        box-shadow:
+          0 28px 70px rgba(0, 0, 0, 0.65),
+          0 0 0 1px rgba(255, 255, 255, 0.14);
+        padding: 20px 18px 20px;
+      }
+    }
+
+    /* Swirling & Ambient Lily Petal Canvas (Scoped inside phone frame) */
+    #petal-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* Oversized Editorial Watermark */
+    .watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 5.4rem;
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      color: var(--watermark-color);
+      pointer-events: none;
+      z-index: 1;
+      transition: color 0.7s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       3. COMPACT MOBILE TOP BAR
+       ========================================================================== */
+    .top-bar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 600;
+      font-style: italic;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .slide-counter {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: var(--ink-muted);
+    }
+
+    .play-toggle {
+      appearance: none;
+      border: 1px solid var(--pill-border);
+      background: var(--pill-bg);
+      color: var(--ink);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.2s ease, background 0.25s ease, color 0.25s ease;
+    }
+
+    .play-toggle:active {
+      transform: scale(0.95);
+    }
+
+    /* ==========================================================================
+       4. HORIZONTAL SLIDING CAROUSEL VIEWPORT
+       ========================================================================== */
+    .carousel-viewport {
+      position: relative;
+      z-index: 12;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    .carousel-viewport:active {
+      cursor: grabbing;
+    }
+
+    .slide-panel {
+      width: 100%;
+      height: 100%;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      will-change: transform, opacity;
+    }
+
+    /* Directional Horizontal Slide Keyframes */
+    @keyframes slideInFromRight {
+      0% { opacity: 0; transform: translate3d(24%, 0, 0) scale(0.96); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes slideInFromLeft {
+      0% { opacity: 0; transform: translate3d(-24%, 0, 0) scale(0.96); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes slideOutToLeft {
+      0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      100% { opacity: 0; transform: translate3d(-24%, 0, 0) scale(0.96); }
+    }
+    @keyframes slideOutToRight {
+      0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      100% { opacity: 0; transform: translate3d(24%, 0, 0) scale(0.96); }
+    }
+
+    .slide-enter-next {
+      animation: slideInFromRight 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .slide-enter-prev {
+      animation: slideInFromLeft 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .slide-exit-next {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      animation: slideOutToLeft 0.46s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    }
+    .slide-exit-prev {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      animation: slideOutToRight 0.46s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    }
+
+    /* ==========================================================================
+       5. PORTRAIT HERO SLIDE LAYOUT (01 / 06 – 06 / 06)
+       ========================================================================== */
+    .hero-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      width: 100%;
+      height: 100%;
+      padding: 6px 0 4px;
+      gap: 4px;
+    }
+
+    .hero-stage.hidden {
+      display: none;
+    }
+
+    .hero-copy {
+      width: 100%;
+      padding: 0 4px;
+    }
+
+    .eyebrow {
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: 2.35rem;
+      font-weight: 400;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-desc {
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: var(--ink-muted);
+      max-width: 310px;
+      margin: 0 auto;
+    }
+
+    .bouquet-stage {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      padding: 2px 0;
+    }
+
+    .bouquet-sway {
+      width: 100%;
+      max-width: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: gentleSway 6s ease-in-out infinite alternate;
+      transform-origin: 50% 90%;
+    }
+
+    @keyframes gentleSway {
+      0%   { transform: rotate(-1.6deg) translateY(0px); }
+      100% { transform: rotate(1.6deg) translateY(-5px); }
+    }
+
+    .bouquet-svg {
+      width: 100%;
+      max-height: 44dvh;
+      height: auto;
+      display: block;
+      overflow: visible;
+      filter: drop-shadow(0 18px 24px rgba(12, 3, 8, 0.34));
+    }
+
+    /* Staggered Bloom Entrance */
+    .lily-blossom {
+      opacity: 1;
+    }
+    .is-blooming .lily-blossom {
+      animation: blossomReveal 0.85s cubic-bezier(0.19, 1, 0.22, 1) both;
+    }
+    @keyframes blossomReveal {
+      0% { opacity: 0; filter: brightness(1.24); }
+      100% { opacity: 1; filter: brightness(1); }
+    }
+    .is-blooming .blossom-1 { animation-delay: 0.04s; }
+    .is-blooming .blossom-2 { animation-delay: 0.11s; }
+    .is-blooming .blossom-3 { animation-delay: 0.18s; }
+    .is-blooming .blossom-4 { animation-delay: 0.25s; }
+    .is-blooming .blossom-5 { animation-delay: 0.32s; }
+    .is-blooming .blossom-6 { animation-delay: 0.39s; }
+    .is-blooming .blossom-bud { animation-delay: 0.45s; }
+
+    .swipe-hint {
+      font-size: 0.66rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      opacity: 0.82;
+      margin-bottom: 2px;
+    }
+
+    /* ==========================================================================
+       6. GRAND FINALE ("ALL 6 LILIES") — SYMMETRICAL 2×3 MOBILE GRID
+       ========================================================================== */
+    .finale-stage {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      width: 100%;
+      height: 100%;
+      padding: 4px 0;
+      gap: 8px;
+    }
+
+    .finale-stage.active {
+      display: flex;
+    }
+
+    .finale-eyebrow {
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .finale-headline {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 400;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+    }
+
+    .finale-headline em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    /* Clean 2-Column × 3-Row Symmetrical Grid */
+    .finale-grid {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      align-items: end;
+      justify-items: center;
+      gap: 6px 10px;
+      padding: 2px 6px;
+    }
+
+    .finale-card {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: inherit;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: pointer;
+      padding: 2px;
+      transition: transform 0.22s ease;
+    }
+
+    .finale-card:active {
+      transform: scale(0.95);
+    }
+
+    .finale-card svg {
+      width: auto;
+      height: 100%;
+      max-height: 112px;
+      max-width: 100%;
+      display: block;
+      overflow: visible;
+      filter: drop-shadow(0 8px 12px rgba(32, 10, 20, 0.2));
+    }
+
+    .finale-card-label {
+      margin-top: 3px;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .finale-footer-tagline {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .finale-footer-tagline em {
+      font-style: italic;
+      text-transform: lowercase;
+      color: var(--accent);
+      font-size: 1.16em;
+    }
+
+    /* ==========================================================================
+       7. COMPACT MOBILE BOTTOM CONTROLS & PAGINATION DOTS
+       ========================================================================== */
+    .bottom-bar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--pill-border);
+      flex-shrink: 0;
+    }
+
+    .dots-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .dot-btn {
+      appearance: none;
+      border: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--pill-border);
+      cursor: pointer;
+      transition: width 0.28s ease, background 0.28s ease;
+    }
+
+    .dot-btn.active {
+      width: 24px;
+      background: var(--pill-active-bg);
+    }
+
+    .controls-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .circle-btn {
+      appearance: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--pill-border);
+      background: var(--pill-bg);
+      color: var(--ink);
+      font-size: 1.15rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.18s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .circle-btn:active {
+      transform: scale(0.92);
+      background: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+    }
+
+    .replay-btn {
+      appearance: none;
+      flex: 1;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid var(--pill-active-bg);
+      background: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.18s ease, opacity 0.2s ease;
+    }
+
+    .replay-btn:active {
+      transform: scale(0.96);
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <!-- Centered 9:16 Phone Shell (Full-bleed 100dvh on actual phones) -->
+  <div id="phone-frame" class="phone-frame">
+    <!-- Directional Swirling Petal Canvas -->
+    <canvas id="petal-canvas"></canvas>
+
+    <!-- Oversized Background Watermark -->
+    <div id="watermark" class="watermark" aria-hidden="true">CRIMSON</div>
+
+    <!-- COMPACT TOP BAR -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-logo">bloom.</div>
+        <div id="slide-counter" class="slide-counter">01/06</div>
+      </div>
+      <button id="play-toggle" type="button" class="play-toggle" aria-label="Toggle Auto-Play">
+        Pause
+      </button>
+    </header>
+
+    <!-- HORIZONTAL SLIDING CAROUSEL -->
+    <div id="carousel-viewport" class="carousel-viewport">
+      <div id="slide-exit-layer" aria-hidden="true"></div>
+
+      <div id="slide-active-panel" class="slide-panel">
+        <!-- INDIVIDUAL BOUQUET SLIDE -->
+        <main id="hero-stage" class="hero-stage">
+          <section class="hero-copy">
+            <div id="hero-eyebrow" class="eyebrow">01 · CRIMSON STARGAZER</div>
+            <h1 id="hero-title" class="hero-title">Love in<br />full <em>bloom.</em></h1>
+            <p id="hero-desc" class="hero-desc">
+              Velvet ruby Oriental Stargazer lilies edged in pearl white and wrapped in translucent crimson silk.
+            </p>
+          </section>
+
+          <section class="bouquet-stage" aria-label="Wrapped Lily Bouquet">
+            <div id="bouquet-sway" class="bouquet-sway"></div>
+          </section>
+
+          <div class="swipe-hint">&#8592; Swipe to explore all 6 &#8594;</div>
+        </main>
+
+        <!-- GRAND FINALE (SYMMETRICAL 2×3 MOBILE GRID) -->
+        <section id="finale-stage" class="finale-stage" aria-label="All 6 Lilies Grand Finale">
+          <div>
+            <div class="finale-eyebrow">COMPLETE COLLECTION</div>
+            <h2 class="finale-headline">SIX LILIES.<br /><em>Infinite feelings.</em></h2>
+          </div>
+
+          <div id="finale-grid" class="finale-grid"></div>
+
+          <div class="finale-footer-tagline">LET YOUR FEELINGS <em>bloom.</em></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- COMPACT MOBILE BOTTOM CONTROLS -->
+    <footer class="bottom-bar">
+      <div id="dots-row" class="dots-row" aria-label="Slide Pagination"></div>
+      <div class="controls-row">
+        <button id="prev-btn" type="button" class="circle-btn" aria-label="Previous Lily">&#8592;</button>
+        <button id="replay-btn" type="button" class="replay-btn">Replay Bloom</button>
+        <button id="next-btn" type="button" class="circle-btn" aria-label="Next Lily">&#8594;</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. SIX BOTANICAL LILY COLORWAYS
+       ========================================================================== */
+    const SLIDES = [
+      {
+        index: "01",
+        shortLabel: "Crimson",
+        watermark: "CRIMSON",
+        eyebrow: "01 · CRIMSON STARGAZER",
+        titleHTML: "Love in<br />full <em>bloom.</em>",
+        desc: "Velvet ruby Oriental Stargazer lilies edged in pearl white, speckled with garnet freckles.",
+        theme: {
+          bgA: "#360717", bgB: "#781636", bgC: "#c22b59",
+          ink: "#fff5f7", inkMuted: "rgba(255,245,247,0.78)", accent: "#ff9ec2",
+          pillBg: "rgba(255,255,255,0.14)", pillBorder: "rgba(255,255,255,0.28)",
+          pillActiveBg: "#fff5f7", pillActiveInk: "#360717", watermark: "rgba(255,255,255,0.08)"
+        },
+        palette: {
+          petalBase: "#800f2f", petalMid: "#d91e5b", petalTip: "#ff8fab", petalEdge: "#fff0f3",
+          throat: "#a4c639", spot: "#3b0514", anther: "#c94a18",
+          wrapBack: "#801336", wrapFront: "#f7cad0", ribbon: "#a4133c",
+          leafDark: "#1b4332", leafLight: "#40916c"
+        }
+      },
+      {
+        index: "02",
+        shortLabel: "Blush",
+        watermark: "SOFTNESS",
+        eyebrow: "02 · BLUSH PINK ORIENTAL",
+        titleHTML: "Softness in<br />every <em>petal.</em>",
+        desc: "Delicate shell-pink Oriental lilies with luminous ivory margins and rose-berry freckles.",
+        theme: {
+          bgA: "#fbe4ec", bgB: "#f6c8d8", bgC: "#ffffff",
+          ink: "#3d1224", inkMuted: "rgba(61,18,36,0.74)", accent: "#c92a67",
+          pillBg: "rgba(61,18,36,0.07)", pillBorder: "rgba(61,18,36,0.2)",
+          pillActiveBg: "#3d1224", pillActiveInk: "#fff5f8", watermark: "rgba(180,50,95,0.07)"
+        },
+        palette: {
+          petalBase: "#db2777", petalMid: "#f472b6", petalTip: "#fbcfe8", petalEdge: "#ffffff",
+          throat: "#bef264", spot: "#831843", anther: "#d97706",
+          wrapBack: "#d67a9c", wrapFront: "#fff0f5", ribbon: "#be185d",
+          leafDark: "#2d5a44", leafLight: "#529471"
+        }
+      },
+      {
+        index: "03",
+        shortLabel: "Golden",
+        watermark: "RADIANCE",
+        eyebrow: "03 · GOLDEN ASIATIC",
+        titleHTML: "Warmth that<br />lingers <em>bright.</em>",
+        desc: "Sun-drenched saffron and honey-gold Asiatic lilies wrapped in warm champagne silk.",
+        theme: {
+          bgA: "#fef3c7", bgB: "#fde68a", bgC: "#fffbeb",
+          ink: "#422006", inkMuted: "rgba(66,32,6,0.75)", accent: "#c2410c",
+          pillBg: "rgba(66,32,6,0.07)", pillBorder: "rgba(66,32,6,0.2)",
+          pillActiveBg: "#422006", pillActiveInk: "#fffbeb", watermark: "rgba(180,83,9,0.07)"
+        },
+        palette: {
+          petalBase: "#d97706", petalMid: "#f59e0b", petalTip: "#fde047", petalEdge: "#fef9c3",
+          throat: "#84cc16", spot: "#78350f", anther: "#9a3412",
+          wrapBack: "#d99b52", wrapFront: "#fef6e4", ribbon: "#b45309",
+          leafDark: "#285238", leafLight: "#4d8b61"
+        }
+      },
+      {
+        index: "04",
+        shortLabel: "Lavender",
+        watermark: "SERENITY",
+        eyebrow: "04 · TWILIGHT LAVENDER",
+        titleHTML: "Quiet grace<br />in <em>twilight.</em>",
+        desc: "Rare orchid-violet and soft wisteria lilies with plum-speckled throats and misty silk.",
+        theme: {
+          bgA: "#2b1947", bgB: "#4c2c7a", bgC: "#7c4dff",
+          ink: "#f5f0ff", inkMuted: "rgba(245,240,255,0.78)", accent: "#d8b4fe",
+          pillBg: "rgba(255,255,255,0.13)", pillBorder: "rgba(255,255,255,0.28)",
+          pillActiveBg: "#f5f0ff", pillActiveInk: "#2b1947", watermark: "rgba(255,255,255,0.07)"
+        },
+        palette: {
+          petalBase: "#5b21b6", petalMid: "#8b5cf6", petalTip: "#ddd6fe", petalEdge: "#f5f3ff",
+          throat: "#a3e635", spot: "#2e1065", anther: "#c2410c",
+          wrapBack: "#5b3b8c", wrapFront: "#ede9fe", ribbon: "#6d28d9",
+          leafDark: "#1e463a", leafLight: "#3b7a64"
+        }
+      },
+      {
+        index: "05",
+        shortLabel: "Ivory",
+        watermark: "PURITY",
+        eyebrow: "05 · CASABLANCA IVORY",
+        titleHTML: "Timeless poise<br />in pure <em>ivory.</em>",
+        desc: "Sculptural Casablanca white lilies with chartreuse nectar stars and cinnamon anthers.",
+        theme: {
+          bgA: "#f2ece1", bgB: "#e5dccb", bgC: "#ffffff",
+          ink: "#292218", inkMuted: "rgba(41,34,24,0.72)", accent: "#85642b",
+          pillBg: "rgba(41,34,24,0.07)", pillBorder: "rgba(41,34,24,0.2)",
+          pillActiveBg: "#292218", pillActiveInk: "#faf7f0", watermark: "rgba(120,95,55,0.07)"
+        },
+        palette: {
+          petalBase: "#d9e2c4", petalMid: "#f5f3eb", petalTip: "#ffffff", petalEdge: "#ffffff",
+          throat: "#84a92c", spot: "#6b705c", anther: "#b45309",
+          wrapBack: "#c7b99e", wrapFront: "#fcfaf5", ribbon: "#7f6336",
+          leafDark: "#244735", leafLight: "#497d60"
+        }
+      },
+      {
+        index: "06",
+        shortLabel: "Coral & Sky",
+        watermark: "SPECTRUM",
+        eyebrow: "06 · CORAL & SKY",
+        titleHTML: "Every hue<br />alive in <em>bloom.</em>",
+        desc: "Sunset coral-peach lilies kissed with cerulean-blue tips celebrating the full spectrum.",
+        theme: {
+          bgA: "#19324d", bgB: "#2d5a7b", bgC: "#fb7185",
+          ink: "#f8fafc", inkMuted: "rgba(248,250,252,0.8)", accent: "#fda4af",
+          pillBg: "rgba(255,255,255,0.14)", pillBorder: "rgba(255,255,255,0.28)",
+          pillActiveBg: "#ffffff", pillActiveInk: "#19324d", watermark: "rgba(255,255,255,0.08)"
+        },
+        palette: {
+          petalBase: "#e11d48", petalMid: "#fb7185", petalTip: "#7dd3fc", petalEdge: "#e0f2fe",
+          throat: "#bef264", spot: "#4c0519", anther: "#ea580c",
+          wrapBack: "#3b6e8c", wrapFront: "#ffe4e6", ribbon: "#e11d48",
+          leafDark: "#1b4332", leafLight: "#40916c"
+        }
+      }
+    ];
+
+    const FINALE_THEME = {
+      bgA: "#fff3f6", bgB: "#f9dce6", bgC: "#fff9ec",
+      ink: "#360c1d", inkMuted: "rgba(54,12,29,0.74)", accent: "#b91c52",
+      pillBg: "rgba(54,12,29,0.07)", pillBorder: "rgba(54,12,29,0.2)",
+      pillActiveBg: "#360c1d", pillActiveInk: "#fff5f7", watermark: "rgba(185,28,82,0.05)"
+    };
+
+    /* ==========================================================================
+       2. HYPER-REALISTIC SVG WRAPPED LILY BOUQUET GENERATOR
+       ========================================================================== */
+    function renderSingleLilyBlossom({ cx, cy, scale, rot, uid, p, animClass }) {
+      const angles = [0, 60, 120, 180, 240, 300];
+      const tepals = angles.map((deg, idx) => {
+        const isInner = idx % 2 === 1;
+        const gradId = isInner ? `${uid}-in` : `${uid}-out`;
+        const w = isInner ? 25 : 22;
+        return `
+          <g transform="rotate(${deg})">
+            <path d="M 0 0 C ${-w} -24, ${-w * 1.05} -64, 0 -92 C ${w * 1.05} -64, ${w} -24, 0 0 Z"
+                  fill="url(#${gradId})" stroke="${p.petalEdge}" stroke-width="1.2" />
+            <path d="M 0 -4 C ${-w * 0.44} -28, ${-w * 0.34} -58, 0 -84 C ${w * 0.34} -58, ${w * 0.44} -28, 0 -4 Z"
+                  fill="${p.petalEdge}" opacity="0.16" />
+            <path d="M 0 -5 L 0 -76" stroke="${p.throat}" stroke-width="1.7" stroke-linecap="round" opacity="0.65" />
+            <path d="M -6 -22 Q -12 -46 -4 -66" fill="none" stroke="${p.petalBase}" stroke-width="0.6" opacity="0.32" />
+            <path d="M 6 -22 Q 12 -46 4 -66" fill="none" stroke="${p.petalBase}" stroke-width="0.6" opacity="0.32" />
+            <circle cx="-5" cy="-26" r="1.4" fill="${p.spot}" opacity="0.72" />
+            <circle cx="5" cy="-29" r="1.4" fill="${p.spot}" opacity="0.72" />
+            <circle cx="-7" cy="-38" r="1.5" fill="${p.spot}" opacity="0.78" />
+            <circle cx="6" cy="-41" r="1.5" fill="${p.spot}" opacity="0.78" />
+            <circle cx="-3" cy="-49" r="1.2" fill="${p.spot}" opacity="0.66" />
+          </g>
+        `;
+      }).join("");
+
+      const stamens = [-38, -22, -7, 8, 24, 39].map((sDeg, idx) => {
+        const len = 42 + (idx % 3) * 6;
+        return `
+          <g transform="rotate(${sDeg})">
+            <path d="M 0 0 Q 3 ${-len * 0.55} 0 ${-len}" fill="none" stroke="#e9f5db" stroke-width="1.5" stroke-linecap="round" />
+            <ellipse cx="0" cy="${-len}" rx="4.4" ry="2.1" transform="rotate(24 0 ${-len})" fill="${p.anther}" />
+            <ellipse cx="0" cy="${-len - 0.5}" rx="2.5" ry="0.9" transform="rotate(24 0 ${-len})" fill="#fde047" opacity="0.75" />
+          </g>
+        `;
+      }).join("");
+
+      return `
+        <g class="lily-blossom ${animClass}" transform="translate(${cx}, ${cy}) rotate(${rot}) scale(${scale})">
+          ${tepals}
+          <circle cx="0" cy="0" r="11" fill="${p.throat}" opacity="0.88" />
+          <circle cx="0" cy="0" r="6" fill="${p.petalBase}" opacity="0.44" />
+          ${stamens}
+          <path d="M 0 0 Q -2 -26 0 -46" fill="none" stroke="#bef264" stroke-width="2.1" stroke-linecap="round" />
+          <circle cx="0" cy="-47" r="3.1" fill="#ecfccb" />
+        </g>
+      `;
+    }
+
+    function buildLilyBouquetSVG(p, uid) {
+      return `
+        <svg class="bouquet-svg" viewBox="0 0 460 520" width="460" height="520" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="${uid}-out" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="${p.throat}" />
+              <stop offset="16%" stop-color="${p.petalBase}" />
+              <stop offset="68%" stop-color="${p.petalMid}" />
+              <stop offset="94%" stop-color="${p.petalTip}" />
+              <stop offset="100%" stop-color="${p.petalEdge}" />
+            </linearGradient>
+            <linearGradient id="${uid}-in" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="${p.throat}" />
+              <stop offset="12%" stop-color="${p.petalMid}" />
+              <stop offset="76%" stop-color="${p.petalTip}" />
+              <stop offset="100%" stop-color="${p.petalEdge}" />
+            </linearGradient>
+            <linearGradient id="${uid}-wrap-b" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${p.wrapBack}" stop-opacity="0.94" />
+              <stop offset="100%" stop-color="${p.wrapFront}" stop-opacity="0.82" />
+            </linearGradient>
+            <linearGradient id="${uid}-wrap-f" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${p.wrapFront}" stop-opacity="0.88" />
+              <stop offset="55%" stop-color="#ffffff" stop-opacity="0.68" />
+              <stop offset="100%" stop-color="${p.wrapBack}" stop-opacity="0.85" />
+            </linearGradient>
+          </defs>
+
+          <!-- Back Silk Wrapping Cone -->
+          <polygon points="105,155 230,445 355,155 292,102 230,126 168,102" fill="url(#${uid}-wrap-b)" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" />
+          <polygon points="75,205 230,455 215,175 132,148" fill="${p.wrapFront}" opacity="0.52" />
+          <polygon points="385,205 230,455 245,175 328,148" fill="${p.wrapFront}" opacity="0.52" />
+
+          <!-- Eucalyptus Foliage & Unopened Buds -->
+          <g>
+            <path d="M 225 320 Q 135 235 88 182 Q 145 190 225 305 Z" fill="${p.leafDark}" />
+            <path d="M 235 320 Q 325 235 372 182 Q 315 190 235 305 Z" fill="${p.leafDark}" />
+            <path d="M 228 310 Q 158 175 142 105 Q 192 150 230 295 Z" fill="${p.leafLight}" />
+            <path d="M 232 310 Q 302 175 318 105 Q 268 150 230 295 Z" fill="${p.leafLight}" />
+            <path d="M 230 300 Q 212 150 230 78 Q 248 150 230 300 Z" fill="${p.leafDark}" />
+            <g class="lily-blossom blossom-bud" transform="translate(154, 112) rotate(-26)">
+              <ellipse cx="0" cy="0" rx="9" ry="25" fill="url(#${uid}-out)" />
+              <path d="M 0 -24 L 0 24" stroke="${p.throat}" stroke-width="1.5" />
+            </g>
+            <g class="lily-blossom blossom-bud" transform="translate(308, 114) rotate(26)">
+              <ellipse cx="0" cy="0" rx="9" ry="25" fill="url(#${uid}-out)" />
+              <path d="M 0 -24 L 0 24" stroke="${p.throat}" stroke-width="1.5" />
+            </g>
+          </g>
+
+          <!-- 6 Multi-Angle Shaded Lily Blossoms -->
+          ${renderSingleLilyBlossom({ cx: 165, cy: 165, scale: 0.84, rot: -22, uid, p, animClass: "blossom-1" })}
+          ${renderSingleLilyBlossom({ cx: 295, cy: 165, scale: 0.84, rot: 22,  uid, p, animClass: "blossom-2" })}
+          ${renderSingleLilyBlossom({ cx: 230, cy: 142, scale: 0.92, rot: 4,   uid, p, animClass: "blossom-3" })}
+          ${renderSingleLilyBlossom({ cx: 146, cy: 235, scale: 0.88, rot: -32, uid, p, animClass: "blossom-4" })}
+          ${renderSingleLilyBlossom({ cx: 314, cy: 235, scale: 0.88, rot: 32,  uid, p, animClass: "blossom-5" })}
+          ${renderSingleLilyBlossom({ cx: 230, cy: 222, scale: 1.02, rot: -6,  uid, p, animClass: "blossom-6" })}
+
+          <!-- Stems & Translucent Front Wrap -->
+          <g stroke="${p.leafDark}" stroke-width="4.5" stroke-linecap="round">
+            <line x1="222" y1="340" x2="212" y2="492" />
+            <line x1="230" y1="340" x2="230" y2="500" />
+            <line x1="238" y1="340" x2="248" y2="492" />
+          </g>
+          <polygon points="118,274 230,455 342,274 282,312 230,296 178,312" fill="url(#${uid}-wrap-f)" stroke="rgba(255,255,255,0.6)" stroke-width="1.2" />
+          <polygon points="178,358 230,492 282,358 230,374" fill="${p.wrapBack}" opacity="0.88" />
+
+          <!-- Satin Ribbon Bow & Flowing Tails -->
+          <g>
+            <path d="M 226 364 Q 186 418 164 472 L 180 466 Q 202 418 228 368 Z" fill="${p.ribbon}" />
+            <path d="M 234 364 Q 274 418 296 472 L 280 466 Q 258 418 232 368 Z" fill="${p.ribbon}" />
+            <path d="M 230 362 C 185 334, 168 378, 226 367 Z" fill="${p.ribbon}" stroke="rgba(255,255,255,0.3)" stroke-width="1" />
+            <path d="M 230 362 C 275 334, 292 378, 234 367 Z" fill="${p.ribbon}" stroke="rgba(255,255,255,0.3)" stroke-width="1" />
+            <rect x="221" y="355" width="18" height="15" rx="5" fill="${p.ribbon}" stroke="rgba(255,255,255,0.4)" stroke-width="1" />
+          </g>
+        </svg>
+      `;
+    }
+
+    /* ==========================================================================
+       3. SLIDING CAROUSEL ENGINE & STATE
+       ========================================================================== */
+    let currentIndex = 0;
+    let isFinale = false;
+    let isAutoPlay = true;
+    let autoTimer = null;
+    let renderCount = 0;
+    let watermarkShift = 0;
+
+    const phoneFrame = document.getElementById("phone-frame");
+    const watermarkEl = document.getElementById("watermark");
+    const slideCounterEl = document.getElementById("slide-counter");
+    const playToggleBtn = document.getElementById("play-toggle");
+    const carouselViewport = document.getElementById("carousel-viewport");
+    const slideExitLayer = document.getElementById("slide-exit-layer");
+    const slideActivePanel = document.getElementById("slide-active-panel");
+    const heroStage = document.getElementById("hero-stage");
+    const heroEyebrow = document.getElementById("hero-eyebrow");
+    const heroTitle = document.getElementById("hero-title");
+    const heroDesc = document.getElementById("hero-desc");
+    const bouquetSway = document.getElementById("bouquet-sway");
+    const finaleStage = document.getElementById("finale-stage");
+    const finaleGrid = document.getElementById("finale-grid");
+    const dotsRow = document.getElementById("dots-row");
+
+    function applyTheme(t) {
+      const s = phoneFrame.style;
+      s.setProperty("--bg-a", t.bgA);
+      s.setProperty("--bg-b", t.bgB);
+      s.setProperty("--bg-c", t.bgC);
+      s.setProperty("--ink", t.ink);
+      s.setProperty("--ink-muted", t.inkMuted);
+      s.setProperty("--accent", t.accent);
+      s.setProperty("--pill-bg", t.pillBg);
+      s.setProperty("--pill-border", t.pillBorder);
+      s.setProperty("--pill-active-bg", t.pillActiveBg);
+      s.setProperty("--pill-active-ink", t.pillActiveInk);
+      s.setProperty("--watermark-color", t.watermark);
+    }
+
+    function runSlideTransition(direction) {
+      if (slideActivePanel.innerHTML.trim() !== "") {
+        const ghost = slideActivePanel.cloneNode(true);
+        ghost.removeAttribute("id");
+        ghost.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+        ghost.className = `slide-panel ${direction === "prev" ? "slide-exit-prev" : "slide-exit-next"}`;
+        slideExitLayer.innerHTML = "";
+        slideExitLayer.appendChild(ghost);
+        setTimeout(() => {
+          if (slideExitLayer.contains(ghost)) slideExitLayer.removeChild(ghost);
+        }, 480);
+      }
+
+      slideActivePanel.classList.remove("slide-enter-next", "slide-enter-prev");
+      void slideActivePanel.offsetWidth;
+      slideActivePanel.classList.add(direction === "prev" ? "slide-enter-prev" : "slide-enter-next");
+
+      watermarkShift = Math.max(-44, Math.min(44, watermarkShift + (direction === "prev" ? 22 : -22)));
+      watermarkEl.style.transform = `translate3d(${watermarkShift}px, 0, 0)`;
+    }
+
+    function renderDots() {
+      dotsRow.innerHTML =
+        SLIDES.map((_, i) =>
+          `<button type="button" class="dot-btn ${!isFinale && i === currentIndex ? "active" : ""}" data-dot="${i}" aria-label="Slide ${i + 1}"></button>`
+        ).join("") +
+        `<button type="button" class="dot-btn ${isFinale ? "active" : ""}" data-dot="all" aria-label="All 6 Lilies"></button>`;
+
+      dotsRow.querySelectorAll("[data-dot]").forEach(dot => {
+        dot.addEventListener("click", () => {
+          if (dot.dataset.dot === "all") {
+            showFinale(true, "next");
+          } else {
+            const target = Number(dot.dataset.dot);
+            const dir = !isFinale && target < currentIndex ? "prev" : "next";
+            goToSlide(target, true, dir);
+          }
+          restartAutoPlay();
+        });
+      });
+    }
+
+    function triggerBloom() {
+      bouquetSway.classList.remove("is-blooming");
+      void bouquetSway.offsetWidth;
+      bouquetSway.classList.add("is-blooming");
+    }
+
+    function goToSlide(idx, burst = false, direction = "next") {
+      runSlideTransition(direction);
+      isFinale = false;
+      currentIndex = (idx + SLIDES.length) % SLIDES.length;
+      const slide = SLIDES[currentIndex];
+
+      applyTheme(slide.theme);
+      watermarkEl.textContent = slide.watermark;
+      slideCounterEl.textContent = `${slide.index}/06`;
+
+      finaleStage.classList.remove("active");
+      heroStage.classList.remove("hidden");
+
+      heroEyebrow.textContent = slide.eyebrow;
+      heroTitle.innerHTML = slide.titleHTML;
+      heroDesc.textContent = slide.desc;
+
+      renderCount += 1;
+      bouquetSway.innerHTML = buildLilyBouquetSVG(slide.palette, `mob-${currentIndex}-${renderCount}`);
+      triggerBloom();
+      renderDots();
+
+      if (burst) {
+        const p = slide.palette;
+        spawnPetalVortex([p.petalBase, p.petalMid, p.petalTip, p.petalEdge], direction);
+      }
+    }
+
+    function showFinale(burst = false, direction = "next") {
+      runSlideTransition(direction);
+      isFinale = true;
+      applyTheme(FINALE_THEME);
+      watermarkEl.textContent = "BLOOM";
+      slideCounterEl.textContent = "ALL";
+
+      heroStage.classList.add("hidden");
+      finaleStage.classList.add("active");
+
+      renderCount += 1;
+      finaleGrid.innerHTML = SLIDES.map((s, i) => `
+        <button type="button" class="finale-card" data-pick="${i}" aria-label="View ${s.shortLabel} Lily">
+          ${buildLilyBouquetSVG(s.palette, `fin-${i}-${renderCount}`)}
+          <span class="finale-card-label">${s.index} · ${s.shortLabel}</span>
+        </button>
+      `).join("");
+
+      finaleGrid.querySelectorAll("[data-pick]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          goToSlide(Number(btn.dataset.pick), true, "prev");
+          restartAutoPlay();
+        });
+      });
+
+      renderDots();
+
+      if (burst) {
+        spawnPetalVortex(SLIDES.flatMap(s => [s.palette.petalMid, s.palette.petalTip]), direction);
+      }
+    }
+
+    function stepNext() {
+      if (isFinale) goToSlide(0, true, "next");
+      else if (currentIndex === SLIDES.length - 1) showFinale(true, "next");
+      else goToSlide(currentIndex + 1, true, "next");
+    }
+
+    function stepPrev() {
+      if (isFinale) goToSlide(SLIDES.length - 1, true, "prev");
+      else if (currentIndex === 0) showFinale(true, "prev");
+      else goToSlide(currentIndex - 1, true, "prev");
+    }
+
+    /* ==========================================================================
+       4. AUTO-PLAY, TOUCH SWIPE / POINTER DRAG & BUTTON CONTROLS
+       ========================================================================== */
+    function restartAutoPlay() {
+      if (autoTimer) clearInterval(autoTimer);
+      autoTimer = null;
+      if (!isAutoPlay) return;
+      autoTimer = setInterval(stepNext, 4600);
+    }
+
+    playToggleBtn.addEventListener("click", () => {
+      isAutoPlay = !isAutoPlay;
+      playToggleBtn.textContent = isAutoPlay ? "Pause" : "Play";
+      restartAutoPlay();
+    });
+
+    document.getElementById("next-btn").addEventListener("click", () => {
+      stepNext();
+      restartAutoPlay();
+    });
+
+    document.getElementById("prev-btn").addEventListener("click", () => {
+      stepPrev();
+      restartAutoPlay();
+    });
+
+    document.getElementById("replay-btn").addEventListener("click", () => {
+      if (isFinale) {
+        spawnPetalVortex(SLIDES.flatMap(s => [s.palette.petalMid, s.palette.petalTip]), "next");
+      } else {
+        triggerBloom();
+        const p = SLIDES[currentIndex].palette;
+        spawnPetalVortex([p.petalBase, p.petalMid, p.petalTip, p.petalEdge], "next");
+      }
+    });
+
+    // Touch Swipe & Pointer Drag Physics
+    let startX = null;
+    let dragging = false;
+
+    carouselViewport.addEventListener("pointerdown", e => {
+      if (e.target.closest("button")) return;
+      startX = e.clientX;
+      dragging = true;
+    });
+
+    carouselViewport.addEventListener("pointermove", e => {
+      if (!dragging || startX === null) return;
+      const dx = e.clientX - startX;
+      slideActivePanel.style.transform = `translate3d(${dx * 0.28}px, 0, 0)`;
+    });
+
+    function endDrag(endX) {
+      if (!dragging || startX === null) return;
+      const dx = endX - startX;
+      slideActivePanel.style.transform = "";
+      dragging = false;
+      startX = null;
+      if (Math.abs(dx) > 40) {
+        if (dx < 0) stepNext();
+        else stepPrev();
+        restartAutoPlay();
+      }
+    }
+
+    carouselViewport.addEventListener("pointerup", e => endDrag(e.clientX));
+    carouselViewport.addEventListener("pointercancel", () => {
+      slideActivePanel.style.transform = "";
+      dragging = false;
+      startX = null;
+    });
+
+    /* ==========================================================================
+       5. DIRECTIONAL SWIRLING LILY PETAL CANVAS
+       ========================================================================== */
+    const canvas = document.getElementById("petal-canvas");
+    const ctx = canvas.getContext("2d");
+    let cw = 390;
+    let ch = 800;
+
+    function resizeCanvas() {
+      const rect = phoneFrame.getBoundingClientRect();
+      cw = canvas.width = Math.max(1, Math.floor(rect.width));
+      ch = canvas.height = Math.max(1, Math.floor(rect.height));
+    }
+
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    const ALL_COLORS = SLIDES.flatMap(s => [s.palette.petalBase, s.palette.petalMid, s.palette.petalTip]);
+    const ambientPetals = Array.from({ length: 18 }, () => ({
+      x: Math.random() * cw,
+      y: Math.random() * ch,
+      size: 6 + Math.random() * 7,
+      vx: -0.28 + Math.random() * 0.56,
+      vy: 0.4 + Math.random() * 0.75,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.03,
+      wobble: Math.random() * Math.PI * 2,
+      color: ALL_COLORS[Math.floor(Math.random() * ALL_COLORS.length)]
+    }));
+
+    let vortexPetals = [];
+
+    function spawnPetalVortex(colors, direction = "next") {
+      const palette = colors && colors.length ? colors : ALL_COLORS;
+      const rightToLeft = direction !== "prev";
+      for (let i = 0; i < 34; i++) {
+        const fromRight = rightToLeft ? (i % 5 !== 0) : (i % 5 === 0);
+        vortexPetals.push({
+          x: fromRight ? cw + 20 + Math.random() * 80 : -20 - Math.random() * 80,
+          y: ch * (0.16 + Math.random() * 0.68),
+          vx: (fromRight ? -1 : 1) * (4.2 + Math.random() * 5.8),
+          vy: -2.4 + Math.random() * 4.4,
+          size: 8 + Math.random() * 9,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.14,
+          life: 1,
+          decay: 0.011 + Math.random() * 0.007,
+          color: palette[Math.floor(Math.random() * palette.length)]
+        });
+      }
+    }
+
+    function drawPetal(x, y, size, angle, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, -size);
+      ctx.bezierCurveTo(size * 0.62, -size * 0.35, size * 0.55, size * 0.45, 0, size);
+      ctx.bezierCurveTo(-size * 0.55, size * 0.45, -size * 0.62, -size * 0.35, 0, -size);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animatePetals() {
+      ctx.clearRect(0, 0, cw, ch);
+
+      for (const p of ambientPetals) {
+        p.wobble += 0.022;
+        p.x += p.vx + Math.sin(p.wobble) * 0.45;
+        p.y += p.vy;
+        p.angle += p.spin;
+        if (p.y > ch + 20) { p.y = -20; p.x = Math.random() * cw; }
+        if (p.x < -22) p.x = cw + 18;
+        if (p.x > cw + 22) p.x = -18;
+        drawPetal(p.x, p.y, p.size, p.angle, p.color, 0.44);
+      }
+
+      for (let i = vortexPetals.length - 1; i >= 0; i--) {
+        const vp = vortexPetals[i];
+        vp.x += vp.vx;
+        vp.y += vp.vy + Math.sin(vp.x * 0.018) * 1.4;
+        vp.angle += vp.spin;
+        vp.life -= vp.decay;
+        if (vp.life <= 0) {
+          vortexPetals.splice(i, 1);
+          continue;
+        }
+        drawPetal(vp.x, vp.y, vp.size, vp.angle, vp.color, Math.min(0.88, vp.life));
+      }
+
+      requestAnimationFrame(animatePetals);
+    }
+
+    /* ==========================================================================
+       6. INIT
+       ========================================================================== */
+    goToSlide(0, true, "next");
+    animatePetals();
+    restartAutoPlay();
+  </script>
+</body>
+</html>
